@@ -6,6 +6,7 @@ import Address from "../models/Address.js";
 import MyList from "../models/MyList.js";
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
+import Vendor from "../models/Vendor.js";
 import jwt from "jsonwebtoken";
 import sendEmailFun from "../config/sendEmail.js";
 import VerificationEmail from "../utils/verifyEmailTemplate.js";
@@ -774,9 +775,13 @@ export const getAllUsersController = async (req, res) => {
       ]),
     ]);
     const byUser = Object.fromEntries(orderAgg.map((o) => [String(o._id), o]));
+    // Owner (seller) wale users → dukaan ka naam / status
+    const vendors = await Vendor.find().select("userId storeName status").lean();
+    const byVendor = Object.fromEntries(vendors.map((v) => [String(v.userId), v]));
     const data = users.map(({ googleId, ...u }) => {
       const o = byUser[String(u._id)];
-      return { ...u, signupMethod: googleId ? "google" : "email", orders: o?.orders || 0, spent: o?.spent || 0, lastOrderAt: o?.lastOrderAt || null };
+      const v = byVendor[String(u._id)];
+      return { ...u, signupMethod: googleId ? "google" : "email", orders: o?.orders || 0, spent: o?.spent || 0, lastOrderAt: o?.lastOrderAt || null, store: v ? { _id: v._id, name: v.storeName, status: v.status } : null };
     });
     return res.status(200).json({ error: false, success: true, data });
   } catch (error) {

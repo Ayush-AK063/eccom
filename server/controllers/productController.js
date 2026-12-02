@@ -1,3 +1,4 @@
+import { blockedVendorIds } from "../utils/blockedVendors.js";
 import { inHiddenCategory } from "../utils/hiddenCategories.js";
 import { logActivity, optionalUserId } from "../utils/activity.js";
 import { logSearch } from "../models/SearchLog.js";
@@ -23,7 +24,7 @@ const strList = (v, max = 30) => (Array.isArray(v) ? v : []).map((x) => str(x, 3
 const slugify = (s) => str(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 120);
 
 // Admin form ka body → saaf product data (create + update dono)
-const buildProductData = (b = {}) => {
+export const buildProductData = (b = {}) => {
   // Option groups (max 4): [{ name, display, unit, values, hex }]
   const variantOptions = (Array.isArray(b.variantOptions) ? b.variantOptions : []).slice(0, 4).map((g) => {
     const seen = new Set();
@@ -201,6 +202,8 @@ export const getAllProducts = async (req, res) => {
     if (adminView && ["active", "draft", "archived"].includes(req.query.status)) {
       query.status = req.query.status === "active" ? { $nin: ["draft", "archived"] } : req.query.status;
     }
+    if (adminView && req.query.vendor) query.vendorId = req.query.vendor === "platform" ? null : req.query.vendor;
+    if (adminView && ["approved", "pending", "rejected"].includes(req.query.approval)) query.approval = req.query.approval;
     const opts = adminView ? { includeHidden: true } : {};
 
     const totalPosts = await Product.countDocuments(query).setOptions(opts);
@@ -212,7 +215,7 @@ export const getAllProducts = async (req, res) => {
         .json({ message: "Invalid page number", error: true, success: false });
     }
 
-    let finder = Product.find(query).setOptions(opts).populate("catId");
+    let finder = Product.find(query).setOptions(opts).populate("catId").populate("vendorId", "storeName slug");
     if (sort) finder = finder.sort({ ...sort, _id: -1 });
     const products = await finder
       .skip((page - 1) * perPage)
@@ -693,7 +696,7 @@ export const getSingleProduct = async (req, res) => {
     const product = await Product.findById(req.params.id).populate("catId");
 
     // draft / archived storefront par nahi (admin ?admin=1 se dekh sakta hai)
-    if (!product || (req.query.admin !== "1" && (["draft", "archived"].includes(product.status) || (await inHiddenCategory(product))))) {
+    if (!product || (req.query.admin !== "1" && (["draft", "archived"].includes(product.status) || ["pending", "rejected"].includes(product.approval) || (await inHiddenCategory(product)) || (product.vendorId && (await blockedVendorIds()).some((v) => String(v) === String(product.vendorId)))))) {
       return res
         .status(404)
         .json({ message: "Product not found", error: true, success: false });

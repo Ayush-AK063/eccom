@@ -18,6 +18,7 @@ const OrderItemSchema = new mongoose.Schema(
     options: { type: mongoose.Schema.Types.Mixed, default: {} },
     variantId: { type: mongoose.Schema.ObjectId, default: null },
     sku: { type: String, default: "" },
+    vendorId: { type: mongoose.Schema.ObjectId, ref: "Vendor", default: null },
   },
   { _id: false }
 );
@@ -72,6 +73,20 @@ const OrderSchema = new mongoose.Schema(
       adminNote: { type: String, default: "" },
       requestedAt: { type: Date, default: null },
       resolvedAt: { type: Date, default: null },
+    },
+    // Har owner apne items ka packing / shipping khud update karta hai
+    vendorShipments: {
+      type: [{
+        vendorId: { type: mongoose.Schema.ObjectId, ref: "Vendor" },
+        status: { type: String, enum: ["pending", "accepted", "packed", "shipped", "delivered", "cancelled"], default: "pending" },
+        courier: { type: String, default: "" },
+        number: { type: String, default: "" },
+        url: { type: String, default: "" },
+        note: { type: String, default: "" },
+        updatedAt: { type: Date, default: Date.now },
+        _id: false,
+      }],
+      default: [],
     },
     statusHistory: {
       type: [{ status: String, at: { type: Date, default: Date.now }, _id: false }],

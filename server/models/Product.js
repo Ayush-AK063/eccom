@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { hiddenCategoryIds } from '../utils/hiddenCategories.js';
+import { blockedVendorIds } from '../utils/blockedVendors.js';
 
 // Ek variant = size / RAM / weight / colour ka ek combination, apne price + stock ke saath.
 // Variants hon to product ke flat arrays (size, productRam, productWeight, color) inhi se bante hain.
@@ -131,6 +132,12 @@ const productSchema = new mongoose.Schema(
             metaDescription: { type: String, default: '' },
         },
 
+        // ── Seller (multi-vendor) ── null = platform ka apna product
+        vendorId: { type: mongoose.Schema.ObjectId, ref: 'Vendor', default: null, index: true },
+        // Owner ka naya product admin approve kare tabhi store par
+        approval: { type: String, enum: ['approved', 'pending', 'rejected'], default: 'approved' },
+        approvalNote: { type: String, default: '' },
+
         rating: { type: Number, default: 0 },
         productFlags: [{ type: String }],
         dateCreated: { type: Date, default: Date.now },
@@ -211,6 +218,9 @@ async function hideUnpublished() {
     if (this.getOptions().includeHidden) return;
     const q = this.getFilter();
     if (q.status === undefined) this.where({ status: { $nin: ['draft', 'archived'] } });
+    if (q.approval === undefined) this.where({ approval: { $nin: ['pending', 'rejected'] } });
+    const vids = await blockedVendorIds();
+    if (vids.length) this.where({ vendorId: { $nin: vids } });
     const ids = await hiddenCategoryIds();
     if (ids.length) this.and([{ catId: { $nin: ids } }, { subCatId: { $nin: ids } }, { thirdSubCatId: { $nin: ids } }]);
 }

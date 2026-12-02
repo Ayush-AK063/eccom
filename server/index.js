@@ -24,11 +24,14 @@ import pageRouter from "./route/pageRoute.js";
 import couponRouter from "./route/couponRoute.js";
 import insightRouter from "./route/insightRoute.js";
 import activityRouter from "./route/activityRoute.js";
+import vendorRouter from "./route/vendorRoute.js";
 
 const app = express();
 const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
+  "http://localhost:5175", // owner (seller) panel
+  process.env.OWNER_URL,
   process.env.FRONTEND_URL,
 ].filter(Boolean);
 
@@ -76,6 +79,7 @@ app.use("/api/page", pageRouter);
 app.use("/api/coupon", couponRouter);
 app.use("/api/insights", insightRouter);
 app.use("/api/activity", activityRouter);
+app.use("/api/vendor", vendorRouter);
 app.use("/api/blog", blogRouter);
 app.use("/api/review", reviewRouter);
 app.use("/api/variantOption", variantOptionRouter);

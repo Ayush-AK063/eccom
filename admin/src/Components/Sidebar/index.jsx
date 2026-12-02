@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   FiGrid, FiTrendingUp, FiBox, FiFolder, FiSliders, FiShoppingBag, FiStar, FiTag, FiUsers,
-  FiImage, FiFileText, FiEdit3, FiSettings, FiLogOut, FiExternalLink, FiPlus, FiActivity,
+  FiImage, FiFileText, FiEdit3, FiSettings, FiLogOut, FiExternalLink, FiPlus, FiActivity, FiBriefcase,
 } from "react-icons/fi";
 import { MyContext } from "../../App";
 import { getData } from "../../utils/api";
@@ -27,6 +27,7 @@ const NAV = [
     { to: "/reviews", label: "Reviews", icon: FiStar, badge: "reviews" },
     { to: "/coupons", label: "Coupons", icon: FiTag },
     { to: "/users", label: "Customers", icon: FiUsers },
+    { to: "/owners", label: "Owners", icon: FiBriefcase, badge: "owners" },
   ] },
   { title: "Content", items: [
     { to: "/homeSlider/list", label: "Home banners", icon: FiImage, match: ["/homeSlider"], add: "Add Home Slide" },
@@ -58,6 +59,13 @@ const Sidebar = () => {
       const fresh = list.filter((o) => o.orderStatus === "pending").length;
       const returns = list.filter((o) => o.returnRequest?.status === "requested").length;
       setBadges((b) => ({ ...b, orders: fresh + returns, ordersTitle: `${fresh} new order${fresh === 1 ? "" : "s"}${returns ? `, ${returns} return request${returns === 1 ? "" : "s"}` : ""}` }));
+    });
+    // Owners: nayi applications + review wale products
+    Promise.all([getData("/api/vendor/admin/all"), getData("/api/vendor/admin/approvals"), getData("/api/vendor/admin/promotions?status=pending")]).then(([v, p, pr]) => {
+      const apps = (v?.data || []).filter((x) => x.status === "pending").length;
+      const prods = (p?.data || []).length;
+      const promos = (pr?.data || []).filter((x) => x.type !== "deal" || x.date >= (pr?.today || "")).length;
+      setBadges((b) => ({ ...b, owners: apps + prods + promos, ownersTitle: `${apps} application${apps === 1 ? "" : "s"}, ${prods} product${prods === 1 ? "" : "s"} to approve, ${promos} promotion request${promos === 1 ? "" : "s"}` }));
     });
     getData("/api/review/admin/all").then((res) => {
       const n = (res?.data || []).filter((r) => r.status === "pending").length;

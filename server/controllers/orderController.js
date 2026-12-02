@@ -133,8 +133,10 @@ export const placeCodOrderController = async (req, res) => {
         options: sel,
         variantId: v?._id || null,
         sku: v?.sku || p.sku || "",
+        vendorId: p.vendorId || null,
       };
     });
+    const vendorShipments = [...new Set(products.filter((x) => x.vendorId).map((x) => String(x.vendorId)))].map((vendorId) => ({ vendorId, status: "pending" }));
     const subTotal = products.reduce((sum, p) => sum + p.subTotal, 0);
     const couponDiscount = coupon ? Math.min(coupon.discount, subTotal) : 0;
     const { shipping: shippingCharge, codCharge, total: totalAmt } = computeCharges(settings, subTotal - couponDiscount, { cod: true });
@@ -164,6 +166,7 @@ export const placeCodOrderController = async (req, res) => {
       codCharge,
       totalAmt,
       statusHistory: [{ status: "pending", at: new Date() }],
+      vendorShipments,
     });
 
     // Order ho gaya → cart khaali

@@ -28,6 +28,7 @@ const TABS = [
   { key: "customers", label: "Customers", test: (u) => u.role !== "admin" },
   { key: "buyers", label: "With orders", test: (u) => u.orders > 0 },
   { key: "unverified", label: "Unverified", test: (u) => !u.verify_email },
+  { key: "owners", label: "Owners", test: (u) => !!u.store },
   { key: "admins", label: "Admins", test: (u) => u.role === "admin" },
   { key: "suspended", label: "Suspended", test: (u) => u.status && u.status !== "active" },
 ];
@@ -215,6 +216,7 @@ const Users = () => {
                             <div className="flex items-center gap-1.5">
                               <span className="font-[600] text-gray-900 truncate">{u.name}</span>
                               {admin && <span className="usBadge usBadge--dark">Admin</span>}
+                              {u.store && <span className="usBadge" title={u.store.name}>Owner</span>}
                               {u.status && u.status !== "active" && <span className="usBadge usBadge--red">Suspended</span>}
                               {u.signupMethod === "google" && <FcGoogle title="Signed up with Google" className="shrink-0" />}
                             </div>
@@ -334,6 +336,7 @@ const UserDrawer = ({ user, onClose, onDelete, onCopy, onUpdated }) => {
               <div className="text-[17px] font-[700] text-gray-900 truncate">{user.name}</div>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {admin ? <span className="usBadge usBadge--dark">Admin</span> : <span className="usBadge">Customer</span>}
+                {user.store && <a href={`/owners?owner=${user.store._id}`} className="usBadge hover:bg-gray-200">Owner · {user.store.name}</a>}
                 {user.verify_email ? <span className="usBadge usBadge--green"><i />Verified</span> : <span className="usBadge usBadge--amber"><i />Unverified</span>}
                 {user.signupMethod === "google" && <span className="usBadge"><FcGoogle /> Google</span>}
               </div>

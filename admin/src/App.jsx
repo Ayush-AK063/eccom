@@ -32,6 +32,7 @@ import ViewCategory from "./Pages/Category/viewCategory";
 import CategoryForm from "./Pages/Category/CategoryForm";
 import VariantOptions from "./Pages/VariantOptions";
 import Users from "./Pages/Users";
+import Owners from "./Pages/Owners";
 import Orders from "./Pages/Orders";
 import Settings from "./Pages/Settings";
 import Reviews from "./Pages/Reviews";
@@ -361,6 +362,30 @@ function App() {
                   } transition-all`}
               >
                 <Users />
+              </div>
+            </div>
+          </section>
+        </>
+      ),
+    },
+    {
+      path: "/owners",
+      element: protect(
+        <>
+          <section className="main">
+            <Header />
+            <div className="containerMain flex">
+              <div
+                className={`overflow-hidden sidebarWrapper ${isSidebarOpen === true ? "w-[20%]" : "w-[0%] opacity-0"
+                  } transition-all`}
+              >
+                <Sidebar />
+              </div>
+              <div
+                className={`contentRight py-4 px-5 ${isSidebarOpen === true ? "w-[80%]" : "w-[100%]"
+                  } transition-all`}
+              >
+                <Owners />
               </div>
             </div>
           </section>

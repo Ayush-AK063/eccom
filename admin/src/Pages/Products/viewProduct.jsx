@@ -127,6 +127,8 @@ const ViewProduct = ({ data }) => {
           <section className="pdCard">
             <div className="pdCard__title mb-2">Details</div>
             <Row label="Status"><span className="capitalize">{data.status || "active"}</span></Row>
+            <Row label="Managed by">{data.vendorId ? <a href={`/owners?owner=${data.vendorId._id || data.vendorId}`} className="font-[600] hover:text-[#ff5252]">{data.vendorId.storeName || "Owner"} (owner)</a> : "Admin"}</Row>
+            {data.vendorId && <Row label="Approval"><span className="capitalize">{data.approval === "approved" ? "Live" : data.approval === "pending" ? "In review" : "Rejected"}</span></Row>}
             <Row label="SKU">{data.sku}</Row>
             <Row label="Barcode">{data.barcode}</Row>
             <Row label="Model no.">{data.modelNumber}</Row>

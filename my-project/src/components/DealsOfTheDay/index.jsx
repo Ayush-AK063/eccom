@@ -45,21 +45,29 @@ const DealsOfTheDay = ({ config = {}, title, subtitle }) => {
     const endsAt = config.endsAt;
     const { ended, d, parts: [h, m, s] } = useCountdown(timer, endsAt);
     const ids = productIds.join(',');
+    // Calendar mode na ho tab bhi aaj ke liye add kiye products (owner promotions) sabse aage
+    const extraIds = config.source !== 'schedule' ? (schedule.find((x) => x.date === today)?.productIds || []) : [];
+    const extra = extraIds.join(',');
     // Countdown har second render karta hai → raat 12 baje `today` badlega aur products dobara aayenge
 
     useEffect(() => {
         const body = { limit, availability: ['inStock'] };
-        if (source === 'none') return setProducts([]);
+        if (source === 'none' && !extraIds.length) return setProducts([]);
         if (source === 'manual') { if (!productIds.length) return setProducts([]); body.ids = productIds; }
         else if (source === 'flag') body.flag = 'deal';
         else Object.assign(body, { sortBy: 'discount', order: 'desc', minDiscount: Math.max(1, minDiscount) });
         postData('/api/product/filters', body).then((res) => {
             let list = (res?.products || []).filter((p) => source !== 'discount' || p.discount > 0);
             if (source === 'manual') list = productIds.map((id) => list.find((p) => p._id === id)).filter(Boolean);
-            setProducts(list);
+            if (!extraIds.length) return setProducts(list);
+            postData('/api/product/filters', { ids: extraIds, limit: extraIds.length, availability: ['inStock'] }).then((r) => {
+                const top = extraIds.map((id) => (r?.products || []).find((p) => p._id === id)).filter(Boolean);
+                const seen = new Set(top.map((p) => p._id));
+                setProducts([...top, ...list.filter((p) => !seen.has(p._id))].slice(0, Math.max(limit, top.length)));
+            });
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [source, minDiscount, ids, limit, today]);
+    }, [source, minDiscount, ids, extra, limit, today]);
 
     // Tareekh wala sale khatam → section chhupao
     if (!products.length || (timer === 'date' && ended)) return null;

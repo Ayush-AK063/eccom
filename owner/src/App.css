@@ -1,0 +1,7 @@
+body { font-family: "Nunito", sans-serif; background: #f9fafb; color: #111827; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #d1d5db; }
+.MuiAppBar-colorPrimary { background-color: #fff !important; color: #111827 !important; box-shadow: none !important; border-bottom: 1px solid #e5e7eb; }
+.otpBox input { border: 1px solid #d1d5db !important; outline: none !important; border-radius: 6px; }
+.otpBox input:focus { border-color: #111827 !important; }
+input::-ms-reveal, input::-ms-clear { display: none; }

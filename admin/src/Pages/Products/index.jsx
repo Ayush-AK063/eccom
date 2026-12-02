@@ -38,9 +38,12 @@ const Products = () => {
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
+  const [owner, setOwner] = useState(""); // "" sab | "platform" admin | <vendorId>
+  const [owners, setOwners] = useState([]);
 
   useEffect(() => {
     getData("/api/category?admin=1").then((res) => res?.success && setCategories(res.data || []));
+    getData("/api/vendor/admin/all").then((res) => setOwners(res?.data || []));
   }, []);
 
   // search debounce
@@ -56,6 +59,7 @@ const Products = () => {
     if (sub) p.set("subCategory", sub);
     if (third) p.set("thirdCategory", third);
     if (q) p.set("search", q);
+    if (owner) p.set("vendor", owner);
     return p;
   };
 
@@ -82,7 +86,7 @@ const Products = () => {
   useEffect(() => {
     fetchProducts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [Context.isOpenFullScreenPanel?.open, page, cat, sub, third, stock, sort, q, status]);
+  }, [Context.isOpenFullScreenPanel?.open, page, cat, sub, third, stock, sort, q, status, owner]);
 
   const subList = categories.find((c) => c._id === cat)?.children || [];
   const thirdList = subList.find((s) => s._id === sub)?.children || [];
@@ -93,8 +97,8 @@ const Products = () => {
     const ids = products.map((p) => p._id);
     setSelected((s) => (allOnPage ? s.filter((id) => !ids.includes(id)) : [...new Set([...s, ...ids])]));
   };
-  const filtersOn = cat || q || stock || status;
-  const clearFilters = () => { setCat(""); setSub(""); setThird(""); setSearch(""); setStock(""); setStatus(""); setPage(1); };
+  const filtersOn = cat || q || stock || status || owner;
+  const clearFilters = () => { setCat(""); setSub(""); setThird(""); setSearch(""); setStock(""); setStatus(""); setOwner(""); setPage(1); };
 
   const deleteOne = async (id) => {
     if (!window.confirm("Delete this product? This cannot be undone.")) return;
@@ -167,6 +171,11 @@ const Products = () => {
             <option value="draft">Draft</option>
             <option value="archived">Archived</option>
           </select>
+          <select className="pdSelect" value={owner} onChange={(e) => { setOwner(e.target.value); setPage(1); }} aria-label="Managed by">
+            <option value="">All sellers</option>
+            <option value="platform">Admin managed</option>
+            {owners.map((o) => <option key={o._id} value={o._id}>{o.storeName}</option>)}
+          </select>
           {filtersOn && <button className="text-[12px] font-[600] text-gray-500 hover:text-[#ff5252] flex items-center gap-1" onClick={clearFilters}><FiX /> Clear filters</button>}
           <select className="pdSelect md:ml-auto" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }}>
             {SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
@@ -188,6 +197,7 @@ const Products = () => {
                 <th className="w-[44px]"><Check checked={allOnPage} onChange={toggleAll} disabled={!products.length} label="Select all" /></th>
                 <th>Product</th>
                 <th>Category</th>
+                <th>Managed by</th>
                 <th>Price</th>
                 <th>Stock</th>
                 <th>Rating</th>
@@ -197,9 +207,9 @@ const Products = () => {
             </thead>
             <tbody>
               {loading ? (
-                [...Array(6)].map((_, i) => <tr key={i}><td colSpan="8"><div className="h-12 rounded bg-gray-100 animate-pulse" /></td></tr>)
+                [...Array(6)].map((_, i) => <tr key={i}><td colSpan="9"><div className="h-12 rounded bg-gray-100 animate-pulse" /></td></tr>)
               ) : products.length === 0 ? (
-                <tr><td colSpan="8">
+                <tr><td colSpan="9">
                   <div className="py-14 flex flex-col items-center gap-2 text-center">
                     <FiBox className="text-[28px] text-gray-300" />
                     <div className="text-[14px] font-[600] text-gray-800">{filtersOn ? "No products match these filters" : "No products yet"}</div>
@@ -229,6 +239,16 @@ const Products = () => {
                     <td>
                       <div className="text-gray-900 whitespace-nowrap">{p.catId?.name || p.catName || "—"}</div>
                       {(p.subCat || p.thirdSubCat) && <div className="text-[12px] text-gray-400 whitespace-nowrap">{[p.subCat, p.thirdSubCat].filter(Boolean).join(" › ")}</div>}
+                    </td>
+                    <td className="whitespace-nowrap">
+                      {p.vendorId ? (
+                        <a href={`/owners?owner=${p.vendorId._id || p.vendorId}`} className="inline-flex flex-col hover:text-[#ff5252]" title="Managed by this owner">
+                          <span className="pdBadge pdBadge--blue">Owner</span>
+                          <span className="text-[12px] text-gray-700 font-[600] mt-0.5 truncate max-w-[140px]">{p.vendorId.storeName || "Owner"}</span>
+                        </a>
+                      ) : <span className="pdBadge">Admin managed</span>}
+                      {p.approval === "pending" && <div className="mt-1"><span className="pdBadge pdBadge--amber">In review</span></div>}
+                      {p.approval === "rejected" && <div className="mt-1"><span className="pdBadge pdBadge--red">Rejected</span></div>}
                     </td>
                     <td className="whitespace-nowrap">
                       <div className="font-[700] text-gray-900">{p.variants?.length > 1 && new Set(p.variants.map((v) => v.price)).size > 1 ? "From " : ""}{inr(p.price)}</div>
