@@ -4,6 +4,15 @@ import { IoClose } from "react-icons/io5";
 import { MyContext } from "../../App";
 import { postData, putData } from "../../utils/api";
 
+// Saare states + union territories
+const STATES = [
+    "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh",
+    "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir",
+    "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya",
+    "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura",
+    "Uttar Pradesh", "Uttarakhand", "West Bengal",
+];
+
 const EMPTY_ADDRESS = {
     name: "",
     mobile: "",
@@ -201,11 +210,9 @@ const AddressPanel = () => {
                                         className="w-full h-[40px] border border-[rgba(0,0,0,0.2)] focus:outline-none focus:border-[rgba(0,0,0,0.4)] rounded-sm px-3 text-sm bg-[#fafafa]"
                                     >
                                         <option value="">Choose a state</option>
-                                        <option value="Andhra Pradesh">Andhra Pradesh</option>
-                                        <option value="Maharashtra">Maharashtra</option>
-                                        <option value="Karnataka">Karnataka</option>
-                                        <option value="Tamil Nadu">Tamil Nadu</option>
-                                        {/* Add more states... */}
+                                        {(addressFields.state && !STATES.includes(addressFields.state) ? [addressFields.state, ...STATES] : STATES).map((st) => (
+                                            <option key={st} value={st}>{st}</option>
+                                        ))}
                                     </select>
                                 </div>
                             </div>

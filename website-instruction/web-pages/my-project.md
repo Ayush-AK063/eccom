@@ -25,7 +25,11 @@ Every page shares the same **Header** (top) and **Footer** (bottom). Routes are 
 | 15 | `/register` | Create account | No |
 | 16 | `/verify` | OTP verification | No |
 | 17 | `/forgot-password` | Set new password | No |
-| 18 | `/blog/:id` | Blog post | No |
+| 18 | `/blog` | Blog list (featured post, tags, search) | No |
+| 19 | `/blog/:id` | Blog post | No |
+| 20 | `/store/:slug` | Seller (owner) store page | No |
+| 21 | `/collection/:slug` | Collection (from Home builder) | No |
+| 22 | `/page/:slug` | Info / policy page (About, FAQ, Terms…) | No |
 
 ---
 
@@ -37,17 +41,32 @@ Every page shares the same **Header** (top) and **Footer** (bottom). Routes are 
    - **Compare** → `/compare` (count from the compare list)
    - **Wishlist** → `/my-list` (count from My List)
    - **Cart** → opens the cart drawer (count of cart lines)
-3. **Navigation bar:** *Shop by Categories* drawer button, category menu with hover sub-menus (sub and third-level), and *Free Delivery above 999* aligned right.
+3. **Navigation bar:** *Shop by Categories* drawer button, category menu with hover sub-menus (sub and third-level), and the shipping line (from Store Settings) aligned right.
+4. **Category drawer** (`Header/Navigation/CategoryPanel.jsx` + `components/CategoryCollapse`), opens from the left, 300px:
+   - Head: menu icon + "Shop By Categories" + round close button.
+   - Each category: small photo (category image, or first letter) + name + ➕ / ➖ to open sub-categories. Open category is highlighted light red.
+   - Sub and third level indented with a thin grey line on the left.
+   - Clicking any link closes the drawer. Footer link: *View all products →*.
+
+**Tab title / favicon:** from Admin → Store Settings (`general.tabTitle` / `storeName – tagline`, `general.favicon`). Last values are cached in `localStorage` (`store_title`, `store_favicon`) and applied by an inline script in `index.html` before React loads. Default: "Online Store" + `public/favicon.svg`.
 
 ### Footer — `components/Footer`
-Service highlights, links, contact info and newsletter area.
+All content comes from Admin → Store Settings (general, contact, social, footer) and Pages (footer group).
+1. **Feature boxes** (Settings → Footer → features): icon, title, text.
+2. **5 columns** (lg; 3 on tablet, 2 on small, 1 on mobile):
+   - **Brand (left):** logo (`general.logo`, else `assets/logo.jpg`), about text (2 lines, full text on hover), contact in 3 short lines — address (one line), phone + email side by side, hours — then **Follow us**: WhatsApp + social icons (Facebook, Instagram, YouTube, Pinterest, X, LinkedIn — only those filled in).
+   - **Shop:** All products + first 6 categories.
+   - **Customer care:** pages with footer group `help` (Contact, Shipping, Returns, FAQ) + Login / Track your order (or My orders / My account when logged in).
+   - **Company:** pages with group `company` (About, Careers) + Blog, Compare products, Wishlist.
+   - **Newsletter:** text + email + Subscribe (`POST /api/settings/subscribe`).
+3. **Bottom bar:** copyright on the **left**, legal pages (Privacy policy, Terms & conditions) on the **right**; stacked + centred on mobile. No "COD available" text (COD is per product).
 
 ### Global pop-ups
 | Pop-up | Opens from | What it does |
 |---|---|---|
-| **Quick View modal** | "Quick view" button on any product card | Image zoom + details + add to cart without leaving the page |
+| **Quick View modal** | "Quick view" button on any product card | Image zoom (left, grey) + details (right, scrolls on its own) + add to cart. Stacked on mobile. |
 | **Cart drawer** | Cart icon in header | Lines with quantity +/−, remove, subtotal, *View Cart* / *Checkout* |
-| **Address drawer** | My Address / Checkout | Add or edit an address (name, phone, pincode, state, city, address line, default flag) |
+| **Address drawer** | My Address (*+ Add address* / *Edit*) / Checkout | Add or edit an address (name, phone, pincode, state, city, address line, default flag). State dropdown has all 28 states + 8 UTs. |
 | **Variant picker** | *Add to Cart* on a card for a product with size / RAM / weight | Choose the option before adding |
 | **Compare tray** | After adding a product to compare | Fixed bottom bar: 4 slots, *Compare now* (needs ≥2), *Clear all*, collapse tab. Hidden on `/compare`. |
 | **Toasts** | Any action | Success / error messages (react-hot-toast) |
@@ -99,17 +118,21 @@ File: `Pages/ProductListing/index.jsx` · Data: `POST /api/product/filters`
 | `maxPrice` / `minPrice` | `?maxPrice=499` | Price range (used by *Shop by Budget*) |
 
 **Layout**
-- Breadcrumb: Home / current category or "All Products".
-- **Left sidebar** (`components/sideBar`): *Shop by Category* (checkboxes), *Availability* (In / Out of stock), *Filter By Price* (range slider ₹0–₹1,00,000), *Filter By Rating* (5→1 stars), sizes when available.
-- **Toolbar:** list / grid toggle, "There are N products", **Sort By**: Relevance, Name A→Z, Name Z→A, Price low→high, Price high→low, Rating high→low.
-- **Grid view:** 4 columns of product cards.
+- Breadcrumb (Home › category / Search) + big heading ("Bags", "Results for "watch"", "All Products").
+- **Left filter sidebar** (`components/sideBar`, 260px, sticky on desktop; **drawer** on mobile via *Filters* button with "Show N products"):
+  - Head: *Filters* + *Clear all*. Each section collapses; a red count shows active filters.
+  - **Category** (checkboxes; picking a category also lists its sub-categories), **Price** (ready ranges Under ₹499 / ₹500–999 / ₹1,000–1,999 / ₹2,000+ and Min–Max + Go), **Customer rating** (4★ / 3★ / 2★ & above), **Discount** (10 / 25 / 40 / 50% or more → `minDiscount`), **Size** (buttons, from Variant Options "Size"), **Availability** (in / out of stock).
+- **Toolbar:** "Showing 1–12 of N products", *Filters* (mobile), **Sort by**: Relevance, Newest first, Price low→high, Price high→low, Biggest discount, Top rated, Name A→Z; grid / list toggle.
+- **Active filter chips** under the toolbar (click ✕ to remove) + *Clear all*.
+- **Grid view:** 2 / 3 / 4 columns (mobile / tablet / xl).
 - **List view** (`components/ProductItemListView`), one row per product in three parts:
   1. Square image (grey), discount pill, heart, quick view on hover.
   2. Brand, name (2 lines), rating, 2-line description, size / RAM / weight chips.
   3. Price box: price + old price, "You save ₹X", stock status, slim *Add to Cart*, *Add to Compare* link.
   Tablet: price box moves under details. Mobile: small image left, everything stacked right.
-- Pagination: 12 per page.
-- Empty state: message + *Continue Shopping*.
+- Loading: skeleton cards.
+- **Pagination:** 12 per page, `‹ Previous 1 … 4 [5] 6 … 20 Next ›` + "Page X of Y"; smooth scroll to top.
+- Empty state: message + *Clear filters* + *Continue shopping*.
 
 ---
 
@@ -119,6 +142,7 @@ Files: `Pages/ProductDetails/index.jsx`, `reviews.jsx`, `components/ProductZoom`
 **Top (2 columns; stacked below 1024px)**
 - **Gallery (left, sticky while scrolling):** vertical thumbnails (hover/click to switch; horizontal row on mobile), large square image on grey with hover zoom, ‹ › arrows, `2 / 3` counter, discount pill.
 - **Info (right):** brand • category, product name (H1), rating + "N reviews", price block (**"From"** when variants have different prices; once all options are picked → that variant's price / MRP / % off), stock line (variant stock; "Only N left" ≤10; "Max N per order"), short description (or 3-line description), **Key highlights** (green ticks), variant options — any option the product has (Size, Colour, Storage, Flavour…), shown as buttons, **colour circles** or a dropdown as set in admin; options with no stock for the current selection are struck out / disabled, quantity `− 1 +` (max = variant stock and max-per-order), **Add to Cart**, wishlist, *Add to Compare*.
+- **Sold by:** owner product → box with store logo, "Sold by <store>", *Visit store →* (`/store/:slug`). Admin product → "Sold by <Store Settings name>". (Single product API populates `vendorId` with `storeName slug logo` for the storefront.)
 - **Perks box (from product data):** Free / Fast delivery + "Ships in N days", return text (e.g. "10-day replacement" / "Not returnable"), Cash on Delivery (only if COD allowed), warranty (if any).
 - Picking a variant that has its own photo switches the gallery to that photo.
 
@@ -208,5 +232,33 @@ New Password + Confirm → `/api/user/reset-password` → back to login.
 
 ---
 
-## 17. Blog Post — `/blog/:id`
-Breadcrumb, title, date, cover image, full text (paragraphs separated by blank lines), extra images in a 3-column grid. Not found: "Blog not found" + *Go to Home*.
+## 17. Blog List — `/blog`
+File: `Pages/BlogList/index.jsx` · Card: `components/PostCard` · Helpers: `utils/blog.js` (date, read time, summary)
+- **Header band** (light red → white): breadcrumb, "OUR BLOG", "Style tips, guides & stories", subtitle, **search box** (filters title / excerpt / text, `?q=`).
+- **Topic pills:** All posts + every tag (most used first), `?tag=`.
+- **Latest article** (first page, no filter): big card — image left, text right (title, summary, author · date · min read, *Read article*).
+- **More articles:** 3-column grid of `PostCard` (image + tag badge, date · min read, title, 3-line summary, *Read article →*). 9 per page, `?page=`.
+- Empty / no match: message + *Show all articles*. Newsletter strip at the bottom (dark).
+
+## 18. Blog Post — `/blog/:id`
+File: `Pages/BlogDetails/index.jsx`
+- **Header band:** breadcrumb (Home › Blog › title), tags (→ `/blog?tag=`), big title, excerpt, author avatar · date · "N min read".
+- Cover image (full width, max 520px high).
+- **Two columns** (sidebar 340px; stacked on mobile):
+  - **Article:** text split into paragraphs on blank lines (first paragraph larger with a red drop cap), extra images (2-col grid), **share box** (WhatsApp, Facebook, X, Copy link), Previous / Next article.
+  - **Sidebar (sticky):** Recent articles (thumb, title, date), Topics (all tags), Newsletter box, *Shop the collection →*.
+- **You may also like:** 3 related posts (same tag first), separated by a top border.
+- Text is always shown as plain text (admin editor is a textarea), never as HTML.
+- Loading skeleton; not found: "Article not found" + *See all articles*.
+
+---
+
+## 19. Seller store page — `/store/:slug`
+File: `Pages/Store/index.jsx` · Data: `GET /api/vendor/store/:slug` + `POST /api/product/filters { vendor: slug }`
+- Breadcrumb, **banner** (seller's: 200 / 300px; none: light grey-pink strip 140 / 180px).
+- **Store head:** logo (overlaps banner; else red box with first letter), name + **Verified seller** badge (approved + GSTIN filled), tagline, stats — ⭐ rating (approved reviews of the seller's products) / "No ratings yet", "N orders delivered", products count, city, "Selling since <year>"; social icons (website / Instagram / Facebook / YouTube) on the right.
+- "Sells:" category chips, description (full width).
+- **4 info boxes:** Ships in N days (+ city), Return policy, Warranty & quality, Customer support (hours + phone / email only if owner ticked *Show phone & email*).
+- **Products with filter sidebar** (sticky; drawer on mobile): Search in store, Category (2+ categories), Price Min–Max, Rating 4★+ / 3★+, Discount 10 / 25 / 50%+, In stock only. Chips + *Clear all*, sort (Newest / price / discount / rating), 20 per page.
+- Vacation: "This store is on a break". Unknown / unapproved slug: "Store not found".
+- Private data (GST, PAN, bank, full address) is never sent by the public API.

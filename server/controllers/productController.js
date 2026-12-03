@@ -3,6 +3,7 @@ import { inHiddenCategory } from "../utils/hiddenCategories.js";
 import { logActivity, optionalUserId } from "../utils/activity.js";
 import { logSearch } from "../models/SearchLog.js";
 import Product from "../models/Product.js";
+import Vendor from "../models/Vendor.js";
 
 import { v2 as cloudinary } from "cloudinary";
 import fs from "fs";
@@ -702,6 +703,11 @@ export const getSingleProduct = async (req, res) => {
         .json({ message: "Product not found", error: true, success: false });
     }
 
+    // Storefront: "Sold by" ke liye dukaan ka naam + link
+    if (req.query.admin !== "1" && product.vendorId) {
+      await product.populate("vendorId", "storeName slug logo");
+    }
+
     return res.status(200).json({
       product,
       message: "Product fetched successfully",
@@ -813,6 +819,8 @@ export const filterProducts = async (req, res) => {
       flag = "",
       minDiscount,
       ids = [],
+      vendor = "",
+      catName = [],
     } = req.body;
 
     const toArr = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean);
@@ -820,6 +828,7 @@ export const filterProducts = async (req, res) => {
 
     if (toArr(catId).length) query.catId = { $in: toArr(catId) };
     if (toArr(subCatId).length) query.subCatId = { $in: toArr(subCatId) };
+    if (toArr(catName).length) query.catName = { $in: toArr(catName).map((x) => String(x).slice(0, 80)) };
     if (toArr(thirdSubCatId).length) query.thirdSubCatId = { $in: toArr(thirdSubCatId) };
 
     if (minPrice !== undefined || maxPrice !== undefined) {
@@ -846,6 +855,13 @@ export const filterProducts = async (req, res) => {
     if (Number(minDiscount) > 0) query.discount = { $gte: Number(minDiscount) };
     const idList = toArr(ids).filter((id) => /^[a-f\d]{24}$/i.test(String(id)));
     if (idList.length) query._id = { $in: idList };
+
+    // Seller store page: sirf us dukaan ke products (slug se)
+    if (vendor) {
+      const v = await Vendor.findOne({ slug: String(vendor), status: "approved" }).select("_id").lean();
+      if (!v) return res.status(200).json({ error: false, success: true, products: [], total: 0, page: 1, totalPages: 0 });
+      query.vendorId = v._id;
+    }
 
     // Search: naam, brand, category (teeno level) mein. Rating bhi $or use karta hai → $and se jodo
     if (search && String(search).trim() !== "") {

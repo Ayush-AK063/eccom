@@ -12,6 +12,7 @@ import { FaInstagram, FaXTwitter } from "react-icons/fa6";
 import { AiOutlineYoutube } from "react-icons/ai";
 import { MyContext } from '../../App';
 import CartPanel from '../CartPanel';
+import logo from '../../assets/logo.jpg';
 import { getData, postData } from '../../utils/api';
 
 // Admin → Settings → Footer ke icon names
@@ -36,7 +37,7 @@ const Footer = () => {
     const copyright = footer.copyright || `© ${new Date().getFullYear()} ${general.storeName || 'Store'}. All rights reserved.`;
     const account = context.isLogin
         ? [['/my-orders', 'My orders'], ['/my-account', 'My account']]
-        : [['/login', 'Login / Register']];
+        : [['/login', 'Login / Register'], ['/my-orders', 'Track your order']];
 
     return (
         <>
@@ -60,18 +61,47 @@ const Footer = () => {
                         </>
                     )}
 
-                    <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.3fr] gap-8 py-12'>
-                        <div>
-                            <h2 className='text-[18px] font-[700] mb-3'>{general.storeName || 'About us'}</h2>
-                            {(footer.about || general.tagline) && <p className='text-[13px] text-gray-600 mb-4 leading-[20px]'>{footer.about || general.tagline}</p>}
+                    <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.4fr] gap-8 py-10'>
+                        <div className='sm:col-span-2 md:col-span-3 lg:col-span-1'>
+                            <Link to='/' className='inline-block mb-2'>
+                                <img src={general.logo || logo} alt={general.storeName || 'Store logo'} className='max-h-[48px] w-auto object-contain' />
+                            </Link>
+                            {general.storeName && <h2 className='sr-only'>{general.storeName}</h2>}
+                            {footer.about && <p className='text-[13px] text-gray-600 mb-3 leading-[20px] max-w-[340px] line-clamp-2' title={footer.about}>{footer.about}</p>}
                             {hasContact && (
-                                <ul className='flex flex-col gap-2 text-[13px] text-gray-700'>
-                                    {contact.address && <li className='flex gap-2'><FiMapPin className='mt-0.5 shrink-0 text-gray-400' /><span className='whitespace-pre-line'>{contact.address}</span></li>}
-                                    {contact.email && <li className='flex gap-2 items-center'><FiMail className='shrink-0 text-gray-400' /><a href={`mailto:${contact.email}`} className='link'>{contact.email}</a></li>}
-                                    {contact.phone && <li className='flex gap-2 items-center'><FiPhone className='shrink-0 text-gray-400' /><a href={`tel:${contact.phone.replace(/\s/g, '')}`} className='link font-[600]'>{contact.phone}</a></li>}
-                                    {contact.whatsapp && <li className='flex gap-2 items-center'><FaWhatsapp className='shrink-0 text-[#16a34a]' /><a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`} target='_blank' rel='noreferrer' className='link'>Chat on WhatsApp</a></li>}
+                                <ul className='flex flex-col gap-1.5 text-[13px] text-gray-700'>
+                                    {contact.address && <li className='flex gap-2 items-center'><FiMapPin className='shrink-0 text-gray-400' /><span className='truncate' title={contact.address}>{contact.address.replace(/\s*\n\s*/g, ', ')}</span></li>}
+                                    {(contact.phone || contact.email) && (
+                                        <li className='flex flex-wrap items-center gap-x-4 gap-y-1.5'>
+                                            {contact.phone && <a href={`tel:${contact.phone.replace(/\s/g, '')}`} className='link font-[600] flex items-center gap-2'><FiPhone className='shrink-0 text-gray-400' />{contact.phone}</a>}
+                                            {contact.email && <a href={`mailto:${contact.email}`} className='link flex items-center gap-2'><FiMail className='shrink-0 text-gray-400' />{contact.email}</a>}
+                                        </li>
+                                    )}
                                     {contact.hours && <li className='flex gap-2 items-center'><FiClock className='shrink-0 text-gray-400' />{contact.hours}</li>}
                                 </ul>
+                            )}
+                            {(socials.length > 0 || contact.whatsapp) && (
+                                <div className='mt-4'>
+                                    <p className='text-[13px] font-[600] text-gray-800 mb-2'>Follow us</p>
+                                    <ul className='flex flex-wrap items-center gap-2'>
+                                        {contact.whatsapp && (
+                                            <li className='list-none'>
+                                                <a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`} target='_blank' rel='noreferrer' aria-label='WhatsApp'
+                                                    className='group w-[35px] h-[35px] bg-white border border-gray-200 rounded-full flex items-center justify-center hover:bg-[#16a34a] hover:border-[#16a34a] transition-all'>
+                                                    <FaWhatsapp className='text-[15px] text-[#16a34a] group-hover:text-white' />
+                                                </a>
+                                            </li>
+                                        )}
+                                        {socials.map(([k, Icon, label]) => (
+                                            <li key={k} className='list-none'>
+                                                <a href={social[k]} target='_blank' rel='noreferrer' aria-label={label}
+                                                    className='group w-[35px] h-[35px] bg-white border border-gray-200 rounded-full flex items-center justify-center hover:bg-primary hover:border-primary transition-all'>
+                                                    <Icon className='text-[15px] group-hover:text-white' />
+                                                </a>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
                             )}
                         </div>
 
@@ -84,11 +114,20 @@ const Footer = () => {
                         </div>
 
                         <div>
-                            <h2 className='text-[16px] font-[700] mb-4'>Help & info</h2>
+                            <h2 className='text-[16px] font-[700] mb-4'>Customer care</h2>
                             <ul className='flex flex-col gap-2.5 text-[14px]'>
-                                {[...inGroup('help'), ...inGroup('company')].map((p) => <li key={p._id}><Link to={`/page/${p.slug}`} className='link'>{p.title}</Link></li>)}
-                                <li><Link to='/blog' className='link'>Blog</Link></li>
+                                {inGroup('help').map((p) => <li key={p._id}><Link to={`/page/${p.slug}`} className='link'>{p.title}</Link></li>)}
                                 {account.map(([to, label]) => <li key={to}><Link to={to} className='link'>{label}</Link></li>)}
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h2 className='text-[16px] font-[700] mb-4'>Company</h2>
+                            <ul className='flex flex-col gap-2.5 text-[14px]'>
+                                {inGroup('company').map((p) => <li key={p._id}><Link to={`/page/${p.slug}`} className='link'>{p.title}</Link></li>)}
+                                <li><Link to='/blog' className='link'>Blog</Link></li>
+                                <li><Link to='/compare' className='link'>Compare products</Link></li>
+                                <li><Link to='/my-list' className='link'>Wishlist</Link></li>
                             </ul>
                         </div>
 
@@ -113,26 +152,13 @@ const Footer = () => {
             </footer>
 
             <div className='border-t border-gray-100 py-3 bg-white'>
-                <div className='container flex flex-wrap items-center justify-between gap-3'>
-                    <ul className='flex items-center gap-2'>
-                        {socials.map(([k, Icon, label]) => (
-                            <li key={k} className='list-none'>
-                                <a href={social[k]} target='_blank' rel='noreferrer' aria-label={label}
-                                    className='group w-[35px] h-[35px] border border-gray-200 rounded-full flex items-center justify-center hover:bg-primary hover:border-primary transition-all'>
-                                    <Icon className='text-[15px] group-hover:text-white' />
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
-                    <div className='flex flex-col items-center gap-1'>
-                        <p className='text-[13px] text-gray-600 mb-0'>{copyright}</p>
-                        {inGroup('legal').length > 0 && (
-                            <div className='flex flex-wrap justify-center gap-x-3 gap-y-1 text-[12px]'>
-                                {inGroup('legal').map((p) => <Link key={p._id} to={`/page/${p.slug}`} className='text-gray-500 hover:text-primary'>{p.title}</Link>)}
-                            </div>
-                        )}
-                    </div>
-                    <span className='text-[12px] text-gray-400'>{context.settings?.checkout?.codEnabled !== false ? 'Cash on Delivery available' : ''}</span>
+                <div className='container flex flex-col sm:flex-row items-center sm:justify-between gap-2 text-center sm:text-left'>
+                    <p className='text-[13px] text-gray-600 mb-0'>{copyright}</p>
+                    {inGroup('legal').length > 0 && (
+                        <div className='flex flex-wrap justify-center sm:justify-end gap-x-4 gap-y-1 text-[13px]'>
+                            {inGroup('legal').map((p) => <Link key={p._id} to={`/page/${p.slug}`} className='text-gray-500 hover:text-primary'>{p.title}</Link>)}
+                        </div>
+                    )}
                 </div>
             </div>
 

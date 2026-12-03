@@ -8,6 +8,7 @@ import User from "../models/User.js";
 import { buildProductData } from "./productController.js";
 import { resetBlockedVendors } from "../utils/blockedVendors.js";
 import PromoRequest from "../models/PromoRequest.js";
+import { Review } from "../models/Review.js";
 import { applyPromo, removePromo, istToday } from "../utils/promotions.js";
 
 const ok = (res, data, extra = {}) => res.status(200).json({ success: true, error: false, data, ...extra });
@@ -38,6 +39,14 @@ const profileData = (b = {}) => {
     bank: { holder: str(bk.holder, 120), account: str(bk.account, 30), ifsc: str(bk.ifsc, 15).toUpperCase(), upi: str(bk.upi, 80) },
     dispatchDays: Math.max(0, Math.min(30, Number(b.dispatchDays) || 0)),
     returnPolicy: str(b.returnPolicy, 2000),
+    tagline: str(b.tagline, 120),
+    warrantyPolicy: str(b.warrantyPolicy, 1000),
+    supportHours: str(b.supportHours, 80),
+    showContact: !!b.showContact,
+    social: Object.fromEntries(["website", "instagram", "facebook", "youtube"].map((k) => {
+      const u = str(b.social?.[k], 200);
+      return [k, !u || /^https?:\/\//i.test(u) ? u : `https://${u}`];
+    })),
   };
 };
 
@@ -70,7 +79,7 @@ export const applyVendor = async (req, res) => {
 export const updateMyStore = async (req, res) => {
   try {
     const v = req.vendor;
-    const data = profileData({ ...v.toObject(), ...req.body, pickupAddress: { ...v.pickupAddress, ...(req.body.pickupAddress || {}) }, business: { ...v.business, ...(req.body.business || {}) }, bank: { ...v.bank, ...(req.body.bank || {}) } });
+    const data = profileData({ ...v.toObject(), ...req.body, pickupAddress: { ...v.pickupAddress, ...(req.body.pickupAddress || {}) }, business: { ...v.business, ...(req.body.business || {}) }, bank: { ...v.bank, ...(req.body.bank || {}) }, social: { ...(v.social?.toObject?.() || v.social || {}), ...(req.body.social || {}) } });
     if (!data.storeName) return bad(res, "Store name is required");
     if (data.storeName !== v.storeName) data.slug = await uniqueSlug(data.storeName, v._id);
     // Rejected the to dobara bhejne par phir se review
@@ -510,7 +519,34 @@ export const adminDecidePromotion = async (req, res) => {
 // GET /api/vendor/store/:slug → dukaan ki public info
 export const publicStore = async (req, res) => {
   try {
-    const v = await Vendor.findOne({ slug: req.params.slug, status: "approved" }).select("storeName slug logo banner description dispatchDays returnPolicy vacation createdAt pickupAddress.city pickupAddress.state").lean();
-    return v ? ok(res, v) : bad(res, "Store not found", 404);
+    const v = await Vendor.findOne({ slug: req.params.slug, status: "approved" }).select("storeName slug logo banner description dispatchDays returnPolicy vacation createdAt pickupAddress.city pickupAddress.state business.gstin tagline warrantyPolicy supportHours showContact social email phone").lean();
+    if (!v) return bad(res, "Store not found", 404);
+    const live = await Product.find({ vendorId: v._id, approval: "approved", status: { $nin: ["draft", "archived"] } }).select("_id catName").setOptions(ALL).lean();
+    const ids = live.map((p) => p._id);
+    const [rev] = ids.length ? await Review.aggregate([
+      { $match: { productId: { $in: ids }, status: "approved" } },
+      { $group: { _id: null, avg: { $avg: "$rating" }, count: { $sum: 1 } } },
+    ]) : [];
+    // Delivered: owner ki shipment delivered, ya order hi delivered (jisme iska item ho)
+    const deliveredOrders = await Order.countDocuments({ $or: [
+      { vendorShipments: { $elemMatch: { vendorId: v._id, status: "delivered" } } },
+      { orderStatus: "delivered", "products.vendorId": v._id },
+    ] });
+    // Categories: sabse zyada products wali pehle
+    const catCount = {};
+    for (const p of live) if (p.catName) catCount[p.catName] = (catCount[p.catName] || 0) + 1;
+    const out = {
+      ...v,
+      productCount: live.length,
+      rating: rev?.count ? Math.round(rev.avg * 10) / 10 : 0,
+      reviewCount: rev?.count || 0,
+      deliveredOrders,
+      verified: !!v.business?.gstin, // GST wala approved seller (GST number public nahi bhejte)
+      categories: Object.entries(catCount).sort((a, b) => b[1] - a[1]).map(([name]) => name),
+    };
+    delete out.business;
+    // Contact sirf tab jab owner ne "show on store page" chuna ho
+    if (!v.showContact) { delete out.email; delete out.phone; }
+    return ok(res, out);
   } catch (e) { return bad(res, e.message, 500); }
 };

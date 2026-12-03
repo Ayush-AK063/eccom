@@ -32,6 +32,17 @@ const vendorSchema = new mongoose.Schema(
     },
     dispatchDays: { type: Number, default: 2 },
     returnPolicy: { type: String, default: "" },
+    // Store page ke liye extra (sab public)
+    tagline: { type: String, default: "" },
+    warrantyPolicy: { type: String, default: "" },
+    supportHours: { type: String, default: "" },
+    showContact: { type: Boolean, default: false }, // true = phone / email store page par dikhe
+    social: {
+      website: { type: String, default: "" },
+      instagram: { type: String, default: "" },
+      facebook: { type: String, default: "" },
+      youtube: { type: String, default: "" },
+    },
     vacation: { type: Boolean, default: false }, // true = store par products nahi dikhte
     // Admin controls
     status: { type: String, enum: ["pending", "approved", "rejected", "suspended"], default: "pending" },

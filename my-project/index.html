@@ -2,12 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <title>Mern Stack Eccommerce</title>
+    <title>Online Store</title>
+    <script>
+      // Pichli visit ka store naam + favicon (Admin → Store Settings) turant lagao, React load hone se pehle
+      try {
+        var t = localStorage.getItem("store_title"), f = localStorage.getItem("store_favicon");
+        if (t) document.title = t;
+        if (f) document.querySelector("link[rel~='icon']").href = f;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -13,6 +13,11 @@ export const emptyStore = (v = {}) => ({
   bank: { holder: "", account: "", ifsc: "", upi: "", ...(v.bank || {}) },
   dispatchDays: v.dispatchDays ?? 2,
   returnPolicy: v.returnPolicy || "",
+  tagline: v.tagline || "",
+  warrantyPolicy: v.warrantyPolicy || "",
+  supportHours: v.supportHours || "",
+  showContact: !!v.showContact,
+  social: { website: "", instagram: "", facebook: "", youtube: "", ...(v.social || {}) },
 });
 
 export const validateStore = (f) => {
@@ -52,6 +57,22 @@ const StoreFields = ({ f, setF }) => {
           <Field label="About the store" className="sm:col-span-2" hint={`${f.description.length}/2000`}><textarea className="pdInput !min-h-[90px]" maxLength={2000} value={f.description} onChange={(e) => set("description", e.target.value)} placeholder="What do you sell? What makes it special?" /></Field>
           <Field label="Phone" req><input className="pdInput" value={f.phone} onChange={(e) => set("phone", e.target.value)} placeholder="10-digit mobile" inputMode="tel" /></Field>
           <Field label="Support email" hint="Leave empty to use your login email"><input className="pdInput" type="email" value={f.email} onChange={(e) => set("email", e.target.value)} /></Field>
+        </div>
+      </Card>
+
+      <Card title="Store page" sub="Extra details shown to customers on your public store page.">
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Field label="Tagline" className="sm:col-span-2" hint="One short line under your store name"><input className="pdInput" maxLength={120} value={f.tagline} onChange={(e) => set("tagline", e.target.value)} placeholder="e.g. Handmade bags from Jaipur since 2015" /></Field>
+          <Field label="Customer support hours"><input className="pdInput" maxLength={80} value={f.supportHours} onChange={(e) => set("supportHours", e.target.value)} placeholder="e.g. Mon–Sat, 10 AM – 7 PM" /></Field>
+          <label className="flex items-start gap-2 sm:pt-6 cursor-pointer">
+            <input type="checkbox" className="mt-1" checked={f.showContact} onChange={(e) => set("showContact", e.target.checked)} />
+            <span><span className="pdLabel !mb-0">Show phone & email on store page</span><span className="pdHint block">Customers can contact you directly</span></span>
+          </label>
+          <Field label="Warranty / quality promise" className="sm:col-span-2"><textarea className="pdInput !min-h-[70px]" maxLength={1000} value={f.warrantyPolicy} onChange={(e) => set("warrantyPolicy", e.target.value)} placeholder="e.g. 6-month seller warranty on watches. Every item is quality-checked before dispatch." /></Field>
+          <Field label="Website"><input className="pdInput" value={f.social.website} onChange={(e) => setIn("social", "website", e.target.value)} placeholder="https://" /></Field>
+          <Field label="Instagram"><input className="pdInput" value={f.social.instagram} onChange={(e) => setIn("social", "instagram", e.target.value)} placeholder="https://instagram.com/yourstore" /></Field>
+          <Field label="Facebook"><input className="pdInput" value={f.social.facebook} onChange={(e) => setIn("social", "facebook", e.target.value)} placeholder="https://facebook.com/yourstore" /></Field>
+          <Field label="YouTube"><input className="pdInput" value={f.social.youtube} onChange={(e) => setIn("social", "youtube", e.target.value)} placeholder="https://youtube.com/@yourstore" /></Field>
         </div>
       </Card>
 

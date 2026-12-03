@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Rating from '@mui/material/Rating';
 import Tooltip from '@mui/material/Tooltip';
 import { FaRegHeart, FaHeart } from "react-icons/fa";
-import { FiCheck, FiMinus, FiPlus, FiTruck, FiX, FiRefreshCw, FiShield } from "react-icons/fi";
+import { FiCheck, FiMinus, FiPlus, FiTruck, FiX, FiRefreshCw, FiShield, FiChevronRight } from "react-icons/fi";
 import { LiaMoneyBillWaveSolid } from "react-icons/lia";
 import AddToCart from '../AddToCart';
 import CompareButton from '../CompareButton';
@@ -187,6 +187,24 @@ const ProductDetailsComponent = ({ item, reviewsCount = 0, onReviewClick, compac
             <div className='mt-3 pInfo__compare'>
                 <CompareButton product={item} variant='text' />
             </div>
+
+            {/* Sold by: owner ka product → uski dukaan; warna store khud bechta hai */}
+            {item?.vendorId?.slug ? (
+                <Link to={`/store/${item.vendorId.slug}`} className='mt-4 flex items-center gap-3 p-3 rounded-md border border-gray-200 hover:border-gray-400 transition-colors'>
+                    <div className='w-[36px] h-[36px] rounded-md bg-gray-100 overflow-hidden flex items-center justify-center shrink-0'>
+                        {item.vendorId.logo
+                            ? <img src={item.vendorId.logo} alt='' className='w-full h-full object-cover' />
+                            : <span className='text-[15px] font-[700] text-gray-500'>{item.vendorId.storeName?.[0]?.toUpperCase()}</span>}
+                    </div>
+                    <div className='flex-1 min-w-0'>
+                        <div className='text-[12px] text-gray-500'>Sold by</div>
+                        <div className='text-[14px] font-[600] text-gray-900 truncate'>{item.vendorId.storeName}</div>
+                    </div>
+                    <span className='flex items-center gap-0.5 text-[12px] font-[600] text-primary whitespace-nowrap'>Visit store <FiChevronRight /></span>
+                </Link>
+            ) : !item?.vendorId && context?.settings?.general?.storeName ? (
+                <div className='mt-4 text-[13px] text-gray-500'>Sold by <span className='font-[600] text-gray-800'>{context.settings.general.storeName}</span></div>
+            ) : null}
 
             {/* Delivery info (product se) */}
             <div className='pInfo__perks'>

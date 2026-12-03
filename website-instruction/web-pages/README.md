@@ -6,18 +6,20 @@ This folder documents every page of the project: its URL, what it shows, and how
 |---|---|---|
 | [my-project.md](my-project.md) | **Storefront** (customer website) — `my-project/` | Shoppers |
 | [admin.md](admin.md) | **Admin panel** — `admin/` | Store admins |
+| — | **Owner (seller) panel** — `owner/` | Sellers (see `progress/2026-11-19.md`, `2026-12-03.md`) |
 
 ---
 
-## The three apps
+## The four apps
 
 | App | Folder | Tech | Local URL | Start |
 |---|---|---|---|---|
 | Storefront | `my-project/` | React + Vite + Tailwind + MUI + Swiper | `http://localhost:5173` | `npm run dev` |
 | Admin panel | `admin/` | React + Vite + Tailwind + MUI | `http://localhost:5174` | `npm run dev` |
+| Owner panel | `owner/` | React + Vite + Tailwind | `http://localhost:5175` | `npm run dev` |
 | API server | `server/` | Node + Express + MongoDB + Cloudinary | `http://localhost:8000` | `npm run dev` |
 
-> Vite gives port **5173** to whichever frontend starts first and **5174** to the second. Start the storefront first to get the ports above.
+> Vite gives port **5173** to whichever frontend starts first, then **5174**, **5175**. Start storefront → admin → owner to get the ports above.
 > Both frontends read the API address from `VITE_API_URL` in their `.env`. The server only allows requests from `localhost:5173`, `localhost:5174` and `FRONTEND_URL`.
 
 ---
@@ -26,7 +28,7 @@ This folder documents every page of the project: its URL, what it shows, and how
 
 | App | Routed pages | Pop-up panels / modals |
 |---|---|---|
-| Storefront | 19 URLs | Quick View modal, Cart drawer, Address drawer, Variant picker, Compare tray |
+| Storefront | 22 URLs | Quick View modal, Cart drawer, Address drawer, Variant picker, Compare tray |
 | Admin | 14 URLs | 16 full-screen forms (add / edit / view) |
 
 ---

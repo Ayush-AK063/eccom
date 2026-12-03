@@ -7,10 +7,10 @@ import Footer from "./components/Footer";
 import Home from "./Pages/Home";
 import ProductListing from "./Pages/ProductListing";
 import ProductDetails from "./Pages/ProductDetails";
+import StorePage from "./Pages/Store";
 import { createContext } from "react";
 import toast, { Toaster } from "react-hot-toast";
 
-import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
 import Drawer from "@mui/material/Drawer";
@@ -64,13 +64,14 @@ function App() {
   useEffect(() => {
     const g = settings.general;
     const title = g.tabTitle || [g.storeName, g.tagline].filter(Boolean).join(" – ");
-    if (title) document.title = title;
+    if (title) { document.title = title; localStorage.setItem("store_title", title); }
     if (g.favicon) {
+      localStorage.setItem("store_favicon", g.favicon);
       let link = document.querySelector("link[rel~='icon']");
       if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
       link.href = g.favicon;
-    }
-  }, [settings.general]);
+    } else if (settings._loaded) localStorage.removeItem("store_favicon");
+  }, [settings.general, settings._loaded]);
   const [maxWidth, setMaxWidth] = useState("lg");
   const [fullWidth, setFullWidth] = useState(true);
   const [isLogin, setIsLogin] = useState(false);
@@ -381,6 +382,7 @@ function App() {
             <Route path="/blog/:id" element={<BlogDetails />} />
             <Route path="/page/:slug" element={<InfoPage />} />
             <Route path="/collection/:slug" element={<CollectionPage />} />
+            <Route path="/store/:slug" element={<StorePage />} />
             <Route path="/search" element={<ProductListing />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
@@ -395,18 +397,19 @@ function App() {
           className="productDetailModal"
         >
           <DialogContent>
-            <div className="relative flex items-center w-full productDetailModalContainer">
-              <Button
-                className="!w-[40px] !min-w-[40px] !h-[40px] !rounded-full !text-[#000] !font-bold
-              !absolute top-[15px] right-[15px] !bg-[#f1f1f1]"
+            <div className="relative flex flex-col md:flex-row w-full productDetailModalContainer">
+              <button
+                type="button"
+                aria-label="Close"
                 onClick={handleCloseProductDetailsModal}
+                className="absolute top-3 right-3 z-10 w-[38px] h-[38px] rounded-full bg-white/90 border border-gray-200 shadow-sm flex items-center justify-center text-gray-700 hover:bg-gray-900 hover:text-white transition-colors"
               >
                 <IoClose className="text-[20px]" />
-              </Button>
-              <div className="col1 w-[40%] px-3">
+              </button>
+              <div className="w-full md:w-[45%] p-4 md:p-6 bg-gray-50 md:border-r border-gray-200">
                 <ProductZoom item={productData} />
               </div>
-              <div className="col2 w-[60%] px-8 pr-16 py-8 productContent">
+              <div className="w-full md:w-[55%] p-5 md:p-8 md:pr-14 productContent md:max-h-[85vh] md:overflow-y-auto">
                 <ProductDetailsComponent item={productData} compact />
               </div>
             </div>

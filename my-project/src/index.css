@@ -301,6 +301,11 @@ input[type=number]::-webkit-outer-spin-button {
 .productDetailModal .MuiDialogContent-root{
     padding: 0px !important;
 }
+.productDetailModal .MuiDialog-paper{
+    border-radius: 8px;
+    margin: 12px;
+    width: calc(100% - 24px);
+}
 
 
 #size-menu .MuiButtonBase-root{

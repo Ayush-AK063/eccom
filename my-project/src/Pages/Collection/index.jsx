@@ -68,7 +68,7 @@ const CollectionPage = () => {
         </div>
       </div>
 
-      <div className='container mt-6'>
+      <div className='container pt-6'>
         <div className='flex items-center justify-between gap-3 mb-4'>
           <span className='text-[13px] text-gray-500'>{products ? `${products.length} product${products.length === 1 ? '' : 's'}` : ''}</span>
           <select value={sort} onChange={(e) => setSort(e.target.value)} className='h-[38px] px-3 rounded-md border border-gray-200 text-[13px] outline-none focus:border-gray-900'>
